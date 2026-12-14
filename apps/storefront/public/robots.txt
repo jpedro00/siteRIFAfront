@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /painel/
+Disallow: /admin/
+Disallow: /api/
+Disallow: /pedido/
+Disallow: /conta
+Disallow: /redefinir-senha

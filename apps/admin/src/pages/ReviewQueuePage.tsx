@@ -100,7 +100,13 @@ export function ReviewQueuePage() {
       {!loading && error == null && draws.length > 0 && (
         <ul className="stack" aria-label="Sorteios aguardando revisão">
           {draws.map((draw) => (
-            <ReviewCard key={draw.id} draw={draw} podeDecidir={podeDecidir} onDecided={load} />
+            <ReviewCard
+              key={draw.id}
+              draw={draw}
+              podeDecidir={podeDecidir}
+              exigeAutorizacao={data?.authorizationRequired ?? false}
+              onDecided={load}
+            />
           ))}
         </ul>
       )}
@@ -116,10 +122,12 @@ export function ReviewQueuePage() {
 function ReviewCard({
   draw,
   podeDecidir,
+  exigeAutorizacao,
   onDecided,
 }: {
   draw: ReviewQueueItem;
   podeDecidir: boolean;
+  exigeAutorizacao: boolean;
   onDecided: () => void;
 }) {
   const [reprovando, setReprovando] = useState(false);
@@ -151,6 +159,9 @@ function ReviewCard({
   );
 
   const motivoValido = motivo.trim().length >= 3;
+  // A API recusa a aprovação de qualquer forma; aqui é só para não oferecer o que vai falhar.
+  const [situacao, setSituacao] = useState(draw.authorization?.status ?? null);
+  const bloqueado = exigeAutorizacao && situacao !== 'VERIFICADA';
 
   return (
     <li className="card stack stack--sm">
@@ -259,6 +270,14 @@ function ReviewCard({
         </div>
       </details>
 
+      <AutorizacaoLegal
+        draw={draw}
+        situacao={situacao}
+        exigida={exigeAutorizacao}
+        podeDecidir={podeDecidir}
+        onDecidida={setSituacao}
+      />
+
       {erro && (
         <p className="alert alert--danger" role="alert">
           {erro}
@@ -270,7 +289,7 @@ function ReviewCard({
           <button
             type="button"
             className="btn btn--primary btn--sm"
-            disabled={enviando}
+            disabled={enviando || bloqueado}
             onClick={() => void decidir('ATIVA')}
           >
             <CheckCircle2 size={16} aria-hidden="true" />
@@ -279,7 +298,7 @@ function ReviewCard({
           <button
             type="button"
             className="btn btn--secondary btn--sm"
-            disabled={enviando}
+            disabled={enviando || bloqueado}
             onClick={() => void decidir('AGENDADA')}
           >
             Aprovar e agendar
@@ -338,5 +357,100 @@ function ReviewCard({
         </form>
       )}
     </li>
+  );
+}
+
+const SITUACAO_AUTORIZACAO = {
+  PENDENTE: 'aguardando conferência',
+  VERIFICADA: 'verificada',
+  RECUSADA: 'recusada',
+} as const;
+
+/** Conferência da autorização legal (Lei 5.768/1971). Quem marca como verificada é a plataforma. */
+function AutorizacaoLegal({
+  draw,
+  situacao,
+  exigida,
+  podeDecidir,
+  onDecidida,
+}: {
+  draw: ReviewQueueItem;
+  situacao: keyof typeof SITUACAO_AUTORIZACAO | null;
+  exigida: boolean;
+  podeDecidir: boolean;
+  onDecidida: (situacao: 'VERIFICADA' | 'RECUSADA') => void;
+}) {
+  const [nota, setNota] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+  const doc = draw.authorization;
+
+  if (!doc) {
+    return exigida ? (
+      <p className="alert alert--warning">
+        Sem autorização legal enviada: este sorteio não pode ser aprovado.
+      </p>
+    ) : null;
+  }
+
+  async function decidir(decision: 'VERIFICADA' | 'RECUSADA') {
+    setEnviando(true);
+    setErro(null);
+    try {
+      await api.call(
+        'platformDrawAuthorizationDecide',
+        nota.trim() ? { decision, note: nota.trim() } : { decision },
+        { params: { id: draw.id } },
+      );
+      onDecidida(decision);
+    } catch (falha) {
+      setErro(falha instanceof ApiClientError ? falha.message : 'Não foi possível registrar a conferência.');
+    } finally {
+      setEnviando(false);
+    }
+  }
+
+  return (
+    <div className="stack stack--sm">
+      <p>
+        <strong>Autorização legal:</strong> {situacao ? SITUACAO_AUTORIZACAO[situacao] : 'não enviada'}
+      </p>
+      <p className="muted">
+        {doc.holderName} · CNPJ {doc.holderCnpj} · {doc.authority} nº {doc.authorizationNumber} · de{' '}
+        {doc.validFrom.split('-').reverse().join('/')} a {doc.validUntil.split('-').reverse().join('/')} ·{' '}
+        <a href={doc.documentUrl} target="_blank" rel="noreferrer noopener">
+          abrir documento
+        </a>
+      </p>
+      {podeDecidir && (
+        <div className="row">
+          <label className="field">
+            <span className="field__label">Observação (obrigatória para recusar)</span>
+            <input className="input" maxLength={500} value={nota} onChange={(e) => setNota(e.target.value)} />
+          </label>
+          <button
+            type="button"
+            className="btn btn--secondary btn--sm"
+            disabled={enviando || situacao === 'VERIFICADA'}
+            onClick={() => void decidir('VERIFICADA')}
+          >
+            Marcar como verificada
+          </button>
+          <button
+            type="button"
+            className="btn btn--danger-ghost btn--sm"
+            disabled={enviando || nota.trim().length < 3}
+            onClick={() => void decidir('RECUSADA')}
+          >
+            Recusar autorização
+          </button>
+        </div>
+      )}
+      {erro && (
+        <p className="alert alert--danger" role="alert">
+          {erro}
+        </p>
+      )}
+    </div>
   );
 }

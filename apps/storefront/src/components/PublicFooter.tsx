@@ -6,6 +6,17 @@ import { instagramLink, whatsappLink } from '../lib/brand.ts';
 import { availablePages } from '../pages/InstitutionalPage.tsx';
 import { IS_CENTRAL, PLATFORM_NAME } from '../lib/mode.ts';
 
+/** Documentos da plataforma, presentes em todos os rodapes. */
+function LegalLinks() {
+  return (
+    <>
+      <Link to="/suporte">Ajuda</Link>
+      <Link to="/termos">Termos da plataforma</Link>
+      <Link to="/privacidade">Privacidade da plataforma</Link>
+    </>
+  );
+}
+
 /**
  * Rodape publico.
  *
@@ -32,6 +43,7 @@ export function PublicFooter() {
             <Link to="/sorteios">Rifas</Link>
             <Link to="/quero-criar-rifas">Quero criar rifas</Link>
             <Link to="/conta">Minha conta</Link>
+            <LegalLinks />
           </nav>
           <p className="site-footer__legal">© {new Date().getFullYear()} {PLATFORM_NAME}. Participe apenas se tiver 18 anos ou mais.</p>
         </div>
@@ -69,6 +81,7 @@ export function PublicFooter() {
               {COMMUNITY_PAGE_LABELS[k]}
             </Link>
           ))}
+          <LegalLinks />
         </nav>
 
         {(whatsapp || instagram || email || telefone) && (

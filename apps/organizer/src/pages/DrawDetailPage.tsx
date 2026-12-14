@@ -28,6 +28,7 @@ import {
   type DrawStatus,
   type OrganizerDraw,
 } from '@clubedarifa/shared';
+import { AuthorizationSection } from '../components/AuthorizationSection.tsx';
 import { BuyersSection } from '../components/BuyersSection.tsx';
 import { EntitlementNotice } from '../components/BillingUi.tsx';
 import { EntitlementSummary } from '../components/EntitlementSummary.tsx';
@@ -96,7 +97,8 @@ export function DrawDetailPage() {
 
   const numeros = useApiResource(
     (signal) =>
-      sorteio.data
+      // Antes de publicar nao ha grade na rota publica (ela responde 404).
+      sorteio.data && !SEM_VITRINE.includes(sorteio.data.status)
         ? api.call('publicDrawNumbers', undefined, { params: { id }, signal })
         : Promise.resolve(null),
     [id, sorteio.data?.id],
@@ -280,6 +282,8 @@ export function DrawDetailPage() {
         </div>
       )}
 
+      <AuthorizationSection drawId={id} status={draw.status} />
+
       <div className="metrics">
         <MetricCard
           label="Números pagos"
@@ -388,77 +392,79 @@ export function DrawDetailPage() {
         </section>
       )}
 
-      <section className="section">
-        <div className="section__head">
-          <h2 className="section__title">Números ocupados</h2>
-          <span className="section__hint">
-            Reservados, aguardando pagamento e pagos
-          </span>
-        </div>
-
-        {numeros.status === 'loading' && (
-          <div className="card">
-            <div className="card__body">
-              <span className="skeleton skeleton--block" style={{ display: 'block' }} />
-            </div>
+      {!SEM_VITRINE.includes(draw.status) && (
+        <section className="section">
+          <div className="section__head">
+            <h2 className="section__title">Números ocupados</h2>
+            <span className="section__hint">
+              Reservados, aguardando pagamento e pagos
+            </span>
           </div>
-        )}
 
-        {numeros.status === 'error' && (
-          <ErrorPanel
-            error={numeros.error}
-            onRetry={numeros.reload}
-            title="Não foi possível carregar os números"
-          />
-        )}
+          {numeros.status === 'loading' && (
+            <div className="card">
+              <div className="card__body">
+                <span className="skeleton skeleton--block" style={{ display: 'block' }} />
+              </div>
+            </div>
+          )}
 
-        {numeros.status === 'ready' && numeros.data && (
-          <div className="card">
-            <div className="card__body">
-              {numeros.data.taken.length === 0 ? (
-                <p className="muted">
-                  Nenhum número foi reservado ou vendido ainda.
-                </p>
-              ) : (
-                <>
-                  <ul className="legend" style={{ marginBottom: 16 }}>
-                    <li className="legend__item">
-                      <span className="legend__swatch is-reserved" aria-hidden="true" />
-                      Reservado
-                    </li>
-                    <li className="legend__item">
-                      <span className="legend__swatch is-pending" aria-hidden="true" />
-                      Aguardando pagamento
-                    </li>
-                    <li className="legend__item">
-                      <span className="legend__swatch is-paid" aria-hidden="true" />
-                      Pago
-                    </li>
-                  </ul>
+          {numeros.status === 'error' && (
+            <ErrorPanel
+              error={numeros.error}
+              onRetry={numeros.reload}
+              title="Não foi possível carregar os números"
+            />
+          )}
 
-                  <ul className="taken-list">
-                    {numeros.data.taken.map((item) => (
-                      <li
-                        key={item.number}
-                        className={`taken-number is-${item.status.toLowerCase()}`}
-                      >
-                        <span className="sr-only">
-                          {item.status === 'PAGO'
-                            ? 'Pago: '
-                            : item.status === 'PENDENTE'
-                              ? 'Aguardando pagamento: '
-                              : 'Reservado: '}
-                        </span>
-                        {formatNumberLabel(item.number, numeros.data!.labelDigits)}
+          {numeros.status === 'ready' && numeros.data && (
+            <div className="card">
+              <div className="card__body">
+                {numeros.data.taken.length === 0 ? (
+                  <p className="muted">
+                    Nenhum número foi reservado ou vendido ainda.
+                  </p>
+                ) : (
+                  <>
+                    <ul className="legend" style={{ marginBottom: 16 }}>
+                      <li className="legend__item">
+                        <span className="legend__swatch is-reserved" aria-hidden="true" />
+                        Reservado
                       </li>
-                    ))}
-                  </ul>
-                </>
-              )}
+                      <li className="legend__item">
+                        <span className="legend__swatch is-pending" aria-hidden="true" />
+                        Aguardando pagamento
+                      </li>
+                      <li className="legend__item">
+                        <span className="legend__swatch is-paid" aria-hidden="true" />
+                        Pago
+                      </li>
+                    </ul>
+
+                    <ul className="taken-list">
+                      {numeros.data.taken.map((item) => (
+                        <li
+                          key={item.number}
+                          className={`taken-number is-${item.status.toLowerCase()}`}
+                        >
+                          <span className="sr-only">
+                            {item.status === 'PAGO'
+                              ? 'Pago: '
+                              : item.status === 'PENDENTE'
+                                ? 'Aguardando pagamento: '
+                                : 'Reservado: '}
+                          </span>
+                          {formatNumberLabel(item.number, numeros.data!.labelDigits)}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
             </div>
-          </div>
-        )}
-      </section>
+          )}
+        </section>
+      )}
 
       <ResultSection
         drawId={id}

@@ -180,7 +180,7 @@ export function CheckoutPage() {
             <legend className="fieldset__legend">Seus dados</legend>
             <p className="fieldset__caption">
               Usamos estes dados para identificar sua compra e entrar em contato caso você seja
-              sorteado.
+              sorteado. <Link to="/privacidade">Como tratamos seus dados</Link>.
             </p>
 
             <div className={`field${erros.name ? ' field--invalid' : ''}`}>
