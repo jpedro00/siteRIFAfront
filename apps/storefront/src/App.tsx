@@ -1,4 +1,5 @@
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { RedirectKeepingSearch } from './components/RedirectKeepingSearch.tsx';
 import { IS_CENTRAL, LEGACY_TENANT_SLUG } from './lib/mode.ts';
 import { MarketplaceScope } from './state/MarketplaceScope.tsx';
 import { CreatorPage, MarketplaceDrawsPage, MarketplaceHomePage } from './pages/MarketplacePages.tsx';
@@ -117,6 +118,7 @@ function Shell() {
             </>
           )}
           <Route path="/quero-criar-rifas" element={<CreatorOnboardingPage />} />
+          <Route path="/entrar" element={<RedirectKeepingSearch to="/conta" />} />
           <Route path="/conta" element={<AccountPage />} />
           <Route path="/cadastro" element={<RegisterPage />} />
           <Route path="/p/:key" element={<InstitutionalPage />} />
