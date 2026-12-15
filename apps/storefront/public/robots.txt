@@ -5,3 +5,5 @@ Disallow: /api/
 Disallow: /pedido/
 Disallow: /conta
 Disallow: /redefinir-senha
+
+Sitemap: https://rifas-self.vercel.app/sitemap.xml
