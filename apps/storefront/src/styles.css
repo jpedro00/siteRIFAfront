@@ -2189,3 +2189,11 @@
 .institutional__body--legal p {
   margin-bottom: var(--space-3);
 }
+
+/* Codigo de conferencia: quebra em qualquer ponto para nao estourar o celular. */
+.hash {
+  display: block;
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+}

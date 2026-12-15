@@ -44,6 +44,7 @@ const sorteio = (extra: Partial<PublicDrawDetail> = {}): PublicDrawDetail =>
     resultSource: 'LOTERIA_FEDERAL',
     noWinnerPolicy: 'PROXIMO_VENDIDO_ACIMA',
     takenCount: 45,
+    snapshot: null,
     ...extra,
   }) as PublicDrawDetail;
 
