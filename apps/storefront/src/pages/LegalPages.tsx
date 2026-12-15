@@ -91,8 +91,8 @@ export function TermsPage() {
       </p>
       <h2>Autorização legal</h2>
       <p>
-        No Brasil, sorteio com venda de números só é permitido a entidades beneficentes com
-        autorização prévia. O organizador responde pela autorização, pela entrega do prêmio e pelo
+        No Brasil, sorteio com venda de números depende de autorização prévia do órgão
+        competente. O organizador responde pela autorização, pela entrega do prêmio e pelo
         cumprimento do regulamento.
       </p>
       <h2>Quem pode participar</h2>

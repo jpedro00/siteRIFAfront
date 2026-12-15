@@ -136,7 +136,7 @@ export function AuthorizationSection({ drawId, status }: { drawId: string; statu
             </>
           ) : (
             <p>
-              Rifa paga só é permitida para entidade beneficente com autorização prévia (Lei
+              Sorteio com venda de números exige autorização prévia do órgão competente (Lei
               5.768/1971). Informe a autorização deste sorteio.
             </p>
           )}
