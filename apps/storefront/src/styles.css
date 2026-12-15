@@ -2116,6 +2116,17 @@
   gap: var(--space-1);
   font-size: var(--text-sm);
 }
+/* Datas: o icone e o marcador, na mesma linha do texto. */
+.rules--dates li {
+  padding-left: 0;
+}
+.rules--dates li::before {
+  content: none;
+}
+.rules--dates svg {
+  display: inline;
+  vertical-align: -2px;
+}
 .prose__pre {
   white-space: pre-line;
 }
@@ -2169,3 +2180,20 @@
 .creator-header__logo { width: 4rem; height: 4rem; border-radius: var(--radius-lg); object-fit: cover; }
 .draw-card__creator { margin: 0; font-size: var(--text-sm); color: var(--text-muted); }
 .steps { margin: 0; padding-left: var(--space-5); display: grid; gap: var(--space-2); }
+
+/* Paginas legais: respiro entre titulos e paragrafos. */
+.institutional__body--legal h2 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--text-lg);
+}
+.institutional__body--legal p {
+  margin-bottom: var(--space-3);
+}
+
+/* Codigo de conferencia: quebra em qualquer ponto para nao estourar o celular. */
+.hash {
+  display: block;
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+  font-size: var(--text-xs);
+}

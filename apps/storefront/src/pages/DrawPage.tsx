@@ -329,6 +329,13 @@ export function DrawPage() {
             ) : (
               <p className="muted">A organização ainda não publicou o texto do regulamento.</p>
             )}
+            {draw.snapshot && (
+              <p className="muted" id="retrato-das-vendas">
+                Retrato das vendas, fechado em {formatDateTime(draw.snapshot.createdAt)} com{' '}
+                {draw.snapshot.paidCount} números pagos. Código de conferência:{' '}
+                <code className="hash">{draw.snapshot.sha256}</code>
+              </p>
+            )}
             <ul className="rules rules--dates">
               {draw.salesStartAt && (
                 <li>

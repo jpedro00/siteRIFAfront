@@ -1,4 +1,5 @@
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { RedirectKeepingSearch } from './components/RedirectKeepingSearch.tsx';
 import { IS_CENTRAL, LEGACY_TENANT_SLUG } from './lib/mode.ts';
 import { MarketplaceScope } from './state/MarketplaceScope.tsx';
 import { CreatorPage, MarketplaceDrawsPage, MarketplaceHomePage } from './pages/MarketplacePages.tsx';
@@ -18,6 +19,7 @@ import { AccountPage } from './pages/AccountPage.tsx';
 import { RegisterPage } from './pages/RegisterPage.tsx';
 import { InstitutionalPage } from './pages/InstitutionalPage.tsx';
 import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordPages.tsx';
+import { PrivacyPage, SupportPage, TermsPage } from './pages/LegalPages.tsx';
 import { accentStyle } from './lib/brand.ts';
 
 /**
@@ -116,9 +118,13 @@ function Shell() {
             </>
           )}
           <Route path="/quero-criar-rifas" element={<CreatorOnboardingPage />} />
+          <Route path="/entrar" element={<RedirectKeepingSearch to="/conta" />} />
           <Route path="/conta" element={<AccountPage />} />
           <Route path="/cadastro" element={<RegisterPage />} />
           <Route path="/p/:key" element={<InstitutionalPage />} />
+          <Route path="/privacidade" element={<PrivacyPage />} />
+          <Route path="/termos" element={<TermsPage />} />
+          <Route path="/suporte" element={<SupportPage />} />
           <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
           <Route path="/redefinir-senha" element={<ResetPasswordPage />} />
           <Route
