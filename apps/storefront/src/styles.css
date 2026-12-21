@@ -2197,3 +2197,98 @@
   overflow-wrap: anywhere;
   font-size: var(--text-xs);
 }
+
+/* ==========================================================================
+   MOVIMENTO · revelar ao rolar, barra de progresso, microinteracoes
+   --------------------------------------------------------------------------
+   Regras: so `transform` e `opacity`; o espaco ja esta reservado (sem salto
+   de layout); `prefers-reduced-motion` mostra tudo parado e na posicao final.
+   ========================================================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 420ms var(--ease-out) var(--reveal-delay, 0ms),
+    transform 420ms var(--ease-out) var(--reveal-delay, 0ms);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Cartao interativo: o hover do .card--interactive usa transform; depois de revelado
+   a transicao volta ao ritmo curto do hover. */
+.draw-card.reveal.is-visible {
+  transition:
+    opacity 420ms var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    border-color var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+}
+
+.draw-list > .draw-card:nth-child(2) { --reveal-delay: 60ms; }
+.draw-list > .draw-card:nth-child(3) { --reveal-delay: 120ms; }
+.draw-list > .draw-card:nth-child(n + 4) { --reveal-delay: 180ms; }
+
+.steps .reveal-step {
+  opacity: 0;
+  transform: translateY(14px);
+  animation: rifas-step-in 480ms var(--ease-out) var(--reveal-delay, 0ms) forwards;
+}
+
+@keyframes rifas-step-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Barra de progresso: desliza da esquerda (translateX), sem animar largura. */
+.progress__fill {
+  transition: transform 900ms var(--ease-out);
+  will-change: transform;
+}
+
+.progress__fill.is-pending {
+  transform: translateX(-102%);
+}
+
+/* Microinteracoes: botao afunda ao pressionar; foco com anel proprio. */
+.btn:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+
+.draw-card:focus-within {
+  border-color: var(--primary-border);
+  box-shadow: var(--shadow-lg);
+}
+
+.draw-card__cta svg {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.draw-card:hover .draw-card__cta svg,
+.draw-card:focus-within .draw-card__cta svg {
+  transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .steps .reveal-step {
+    opacity: 1;
+    transform: none;
+    transition: none;
+    animation: none;
+  }
+
+  .progress__fill.is-pending {
+    transform: none;
+  }
+
+  .btn:active:not(:disabled),
+  .draw-card:hover .draw-card__cta svg,
+  .draw-card:focus-within .draw-card__cta svg {
+    transform: none;
+  }
+}

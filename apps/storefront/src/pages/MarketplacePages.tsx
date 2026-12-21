@@ -99,7 +99,7 @@ function CreatorCard({ c }: { c: MarketplaceCreator }) {
   return (
     <li className="creator-card card card--interactive">
       <div className="card__body row">
-        {logo ? <img className="creator-card__logo" src={logo} alt="" /> : <span className="creator-card__logo creator-card__logo--empty" aria-hidden="true"><Store size={18} /></span>}
+        {logo ? <img className="creator-card__logo" src={logo} alt="" loading="lazy" decoding="async" /> : <span className="creator-card__logo creator-card__logo--empty" aria-hidden="true"><Store size={18} /></span>}
         <div>
           <Link className="creator-card__name draw-card__link" to={`/criador/${c.slug}`}>
             {c.name}
