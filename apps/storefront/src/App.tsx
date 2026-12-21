@@ -1,9 +1,9 @@
+import { Suspense } from 'react';
 import { Link, Navigate, Route, Routes, useParams } from 'react-router-dom';
 import { RedirectKeepingSearch } from './components/RedirectKeepingSearch.tsx';
 import { IS_CENTRAL, LEGACY_TENANT_SLUG } from './lib/mode.ts';
 import { MarketplaceScope } from './state/MarketplaceScope.tsx';
 import { CreatorPage, MarketplaceDrawsPage, MarketplaceHomePage } from './pages/MarketplacePages.tsx';
-import { CreatorOnboardingPage } from './pages/CreatorOnboardingPage.tsx';
 import { StorefrontProvider, useStorefront } from './state/SessionProvider.tsx';
 import { PublicHeader } from './components/PublicHeader.tsx';
 import { PublicFooter } from './components/PublicFooter.tsx';
@@ -12,15 +12,25 @@ import { ErrorState, Loading, NotFoundState } from './components/States.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { DrawsPage } from './pages/DrawsPage.tsx';
 import { DrawPage } from './pages/DrawPage.tsx';
-import { CheckoutPage } from './pages/CheckoutPage.tsx';
-import { OrderPage } from './pages/OrderPage.tsx';
-import { ResultPage } from './pages/ResultPage.tsx';
-import { AccountPage } from './pages/AccountPage.tsx';
-import { RegisterPage } from './pages/RegisterPage.tsx';
-import { InstitutionalPage } from './pages/InstitutionalPage.tsx';
-import { ForgotPasswordPage, ResetPasswordPage } from './pages/PasswordPages.tsx';
-import { PrivacyPage, SupportPage, TermsPage } from './pages/LegalPages.tsx';
+import { lazyNamed } from './lib/lazyPage.ts';
 import { accentStyle } from './lib/brand.ts';
+
+// Paginas fora do caminho de entrada (compra, conta, institucionais) so carregam quando visitadas.
+const CheckoutPage = lazyNamed(() => import('./pages/CheckoutPage.tsx'), 'CheckoutPage');
+const OrderPage = lazyNamed(() => import('./pages/OrderPage.tsx'), 'OrderPage');
+const ResultPage = lazyNamed(() => import('./pages/ResultPage.tsx'), 'ResultPage');
+const AccountPage = lazyNamed(() => import('./pages/AccountPage.tsx'), 'AccountPage');
+const RegisterPage = lazyNamed(() => import('./pages/RegisterPage.tsx'), 'RegisterPage');
+const CreatorOnboardingPage = lazyNamed(
+  () => import('./pages/CreatorOnboardingPage.tsx'),
+  'CreatorOnboardingPage',
+);
+const InstitutionalPage = lazyNamed(() => import('./pages/InstitutionalPage.tsx'), 'InstitutionalPage');
+const ForgotPasswordPage = lazyNamed(() => import('./pages/PasswordPages.tsx'), 'ForgotPasswordPage');
+const ResetPasswordPage = lazyNamed(() => import('./pages/PasswordPages.tsx'), 'ResetPasswordPage');
+const PrivacyPage = lazyNamed(() => import('./pages/LegalPages.tsx'), 'PrivacyPage');
+const SupportPage = lazyNamed(() => import('./pages/LegalPages.tsx'), 'SupportPage');
+const TermsPage = lazyNamed(() => import('./pages/LegalPages.tsx'), 'TermsPage');
 
 /**
  * Vitrine da comunidade.
@@ -92,6 +102,7 @@ function Shell() {
       <PublicHeader />
 
       <main className="site__main" id="conteudo">
+        <Suspense fallback={<Loading />}>
         <Routes>
           <Route path="/" element={IS_CENTRAL ? <MarketplaceHomePage /> : <HomePage />} />
           <Route path="/sorteios" element={IS_CENTRAL ? <MarketplaceDrawsPage /> : <DrawsPage />} />
@@ -142,6 +153,7 @@ function Shell() {
             }
           />
         </Routes>
+        </Suspense>
       </main>
 
       <PublicFooter />

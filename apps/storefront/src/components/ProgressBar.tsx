@@ -1,4 +1,5 @@
 import { formatInteger, percentOf } from '@clubedarifa/shared';
+import { useInView } from '../hooks/useInView.ts';
 
 /**
  * Progresso de vendas.
@@ -37,10 +38,13 @@ export function ProgressBar({
 }) {
   const percentual = percentOf(paid, total);
   const esgotado = paid >= total;
+  // A barra desliza para dentro quando aparece na tela (so transform; sem salto de layout).
+  const [ref, visto] = useInView<HTMLDivElement>();
 
   return (
     <div className={`progress${size === 'lg' ? ' progress--lg' : ''}`}>
       <div
+        ref={ref}
         className="progress__track"
         role="progressbar"
         aria-valuemin={0}
@@ -49,7 +53,7 @@ export function ProgressBar({
         aria-valuetext={`${formatInteger(paid)} de ${formatInteger(total)} números vendidos, ${percentual}%`}
       >
         <div
-          className={`progress__fill${percentual >= 100 ? ' progress__fill--success' : ''}`}
+          className={`progress__fill${percentual >= 100 ? ' progress__fill--success' : ''}${visto ? '' : ' is-pending'}`}
           style={{ width: `${percentual}%` }}
         />
       </div>

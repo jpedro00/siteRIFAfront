@@ -6,6 +6,7 @@ import { PromoNote } from './PromoNote.tsx';
 import { ProgressBar } from './ProgressBar.tsx';
 import { StatusBadge } from './StatusBadge.tsx';
 import { useAppPaths } from '../state/MarketplaceScope.tsx';
+import { useInView } from '../hooks/useInView.ts';
 
 /**
  * Cartao de sorteio na listagem.
@@ -27,8 +28,9 @@ export function DrawCard({
   creatorName?: string | null;
 }) {
   const paths = useAppPaths();
+  const [ref, visto] = useInView<HTMLElement>();
   return (
-    <article className="card card--interactive draw-card">
+    <article ref={ref} className={`card card--interactive draw-card reveal${visto ? ' is-visible' : ''}`}>
       <PrizeImage url={draw.prizeImageUrl} alt={draw.prizeName} />
 
       <div className="card__body stack stack--sm">

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, CreditCard, MousePointerClick, ShieldCheck, Trophy } from 'lucide-react';
 import { isBuyable } from '../components/StatusBadge.tsx';
@@ -10,6 +11,7 @@ import { useApiResource } from '../hooks/useApiResource.ts';
 import { useStorefront } from '../state/SessionProvider.tsx';
 import { api } from '../api.ts';
 import { imageSrc } from '../lib/brand.ts';
+import { Reveal } from '../components/Reveal.tsx';
 
 /**
  * Home comercial.
@@ -63,9 +65,9 @@ export function HomePage() {
         </div>
       )}
       {destaque ? (
-        <div className="container">
+        <Reveal className="container">
           <DrawHero draw={destaque} />
-        </div>
+        </Reveal>
       ) : (
         <div className="container">
           <EmptyDrawState communityName={nomeComunidade} />
@@ -130,7 +132,7 @@ export function HomePage() {
                 texto: 'Você recebe o comprovante com seus números na hora.',
               },
             ].map(({ Icone, titulo, texto }, indice) => (
-              <li key={titulo} className="step">
+              <li key={titulo} className="step reveal-step" style={{ '--reveal-delay': `${indice * 80}ms` } as CSSProperties}>
                 <span className="step__icon" aria-hidden="true">
                   <Icone size={20} />
                 </span>
